@@ -94,6 +94,15 @@ Get-ItemProperty 'HKLM:\\SOFTWARE\\FSLogix\\Profiles' -ErrorAction SilentlyConti
 Get-ItemProperty 'HKLM:\\SOFTWARE\\FSLogix\\ODFC' -ErrorAction SilentlyContinue | Select-Object Enabled
 Get-ItemProperty 'HKLM:\\SOFTWARE\\Policies\\Citrix\\UserProfileManager' -ErrorAction SilentlyContinue | Select-Object ServiceActive`;
 
+const TOOLKIT = "https://github.com/tasyymou5e/FsLogix.Health";
+
+const TOOLKIT_GET = `git clone ${TOOLKIT} "C:\\Program Files\\FSLogixToolkit"`;
+
+const TOOLKIT_START = `Set-Location "C:\\Program Files\\FSLogixToolkit"
+pwsh -NoProfile -File .\\Start-FSLogixToolkit.ps1`;
+
+const TOOLKIT_UPDATE = `git -C "C:\\Program Files\\FSLogixToolkit" pull`;
+
 const SECTIONS = [
   ["verdicts", "How to read a finding", verdicts],
   ["triage", "Find the slow part", triage],
@@ -101,6 +110,7 @@ const SECTIONS = [
   ["sessions", "Who is on now, and where", sessions],
   ["caches", "Keep caches out of profiles", caches],
   ["migration", "Move from Citrix profiles to FSLogix", migration],
+  ["fslogix", "Check FSLogix on a host", fslogix],
   ["access", "What the app needs to read", access],
 ];
 
@@ -511,6 +521,55 @@ function migration() {
         "Look in Event Viewer that Citrix Profile Management no longer writes profiles back.",
         "Keep the old share, read-only, until everyone has worked a full cycle of shifts.",
       ),
+    ),
+  ];
+}
+
+function fslogix() {
+  const out = (href, text) =>
+    h("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
+  return [
+    p(
+      "FsLogix.Health is a separate PowerShell tool that checks FSLogix on a Windows computer: its settings, services, containers and known problems. This app does not download or run it, and its results do not appear here.",
+    ),
+    p(out(TOOLKIT, "Open FsLogix.Health on GitHub (new tab)")),
+    sub(
+      "What it needs",
+      list(
+        "Windows 11 24H2 or Windows Server 2025, or later",
+        "PowerShell 7.4 or later",
+        "Git, or the ZIP file below",
+      ),
+    ),
+    sub(
+      "Get it and start it",
+      steps(
+        [
+          "On the computer to check, open PowerShell 7 as administrator and download the tool. The folder must be one that only administrators can change.",
+          copyable("Download FsLogix.Health (PowerShell)", TOOLKIT_GET),
+        ],
+        [
+          "Open PowerShell 7 as a normal user and start it. Checks that need an administrator are skipped.",
+          copyable("Start FsLogix.Health (PowerShell)", TOOLKIT_START),
+        ],
+      ),
+      p(
+        "No Git there? ",
+        out(`${TOOLKIT}/archive/HEAD.zip`, "Download the ZIP file"),
+        ", unpack it into the same folder, and run ",
+        code("Get-ChildItem -Recurse | Unblock-File"),
+        " in it as administrator.",
+      ),
+      p(
+        "It checks Office containers only, until you change the container mode in its window.",
+      ),
+    ),
+    sub(
+      "Get a newer version",
+      copyable("Update FsLogix.Health (PowerShell)", TOOLKIT_UPDATE),
+    ),
+    p(
+      "The tool can also repair settings. Repairs change the computer, and they are not in the audit trail of this app. Preview them first.",
     ),
   ];
 }

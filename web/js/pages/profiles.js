@@ -465,6 +465,15 @@ function breakdown(site, row) {
           },
           "What to leave out",
         ),
+        h(
+          "a",
+          {
+            class: "btn",
+            href: link("guidance", "fslogix"),
+            onclick: () => box.close(),
+          },
+          "Check FSLogix",
+        ),
         button("Close", () => box.close(), { class: "btn btn-main" }),
       ],
     );

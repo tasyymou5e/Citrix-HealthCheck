@@ -89,6 +89,10 @@ The account needs:
 - The **audit trail** records every run, change, download and use of an account. **Verify the trail** shows whether an entry was changed. The name in an entry is what the person typed; it is not checked.
 - Ping and TCP connection times are measured. UDP speed is not, because there is no general way to time it. Whether a session uses UDP is read for each session.
 
+## Check FSLogix on a host
+
+[FsLogix.Health](https://github.com/tasyymou5e/FsLogix.Health) is a separate PowerShell tool that checks FSLogix on a Windows computer. This app does not download or run it. The page **Guidance**, **Check FSLogix on a host** has the link and the commands to get and start it.
+
 ## Who can open it
 
 The page is only available on this computer. Anyone who can use this computer can use the app and its saved accounts, because there is no login. Do not publish the port to your network.

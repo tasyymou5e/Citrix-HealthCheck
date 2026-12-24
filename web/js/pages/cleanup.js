@@ -369,6 +369,15 @@ function keepOut(ctx, site, options) {
       "FSLogix: put redirections.xml in a folder that everybody can read and name that folder in the policy “Provide RedirXML file to customize redirections”. Citrix: add the lines to the policy “Exclusion list - directories”.",
     ),
     options.sample || !options.session_hosts ? null : readiness(ctx, site),
+    h(
+      "p",
+      null,
+      h(
+        "a",
+        { href: link("guidance", "fslogix") },
+        "Check FSLogix itself with the FsLogix.Health tool",
+      ),
+    ),
   );
 }
 

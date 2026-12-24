@@ -91,7 +91,7 @@ The account needs:
 
 ## Check FSLogix on a host
 
-[FsLogix.Health](https://github.com/tasyymou5e/FsLogix.Health) is a separate PowerShell tool that checks FSLogix on a Windows computer. This app does not download or run it. The page **Guidance**, **Check FSLogix on a host** has the link and the commands to get and start it.
+[FsLogix.Health](https://github.com/tasyymou5e/FsLogix.Health) is a separate PowerShell tool that checks FSLogix on a Windows computer. This app does not download or run it. The page **FSLogix** has the link, a ZIP download and the commands to get and start it.
 
 ## Who can open it
 

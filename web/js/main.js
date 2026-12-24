@@ -29,6 +29,7 @@ const PAGES = [
   ["trends", "Trends"],
   ["profiles", "Profiles"],
   ["cleanup", "Clean up"],
+  ["fslogix", "FSLogix"],
   ["schedules", "Schedules"],
   ["audit", "Audit trail"],
   ["logs", "Logs"],

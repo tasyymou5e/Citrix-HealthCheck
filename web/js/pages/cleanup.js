@@ -374,7 +374,7 @@ function keepOut(ctx, site, options) {
       null,
       h(
         "a",
-        { href: link("guidance", "fslogix") },
+        { href: link("fslogix") },
         "Check FSLogix itself with the FsLogix.Health tool",
       ),
     ),

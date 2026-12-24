@@ -469,7 +469,7 @@ function breakdown(site, row) {
           "a",
           {
             class: "btn",
-            href: link("guidance", "fslogix"),
+            href: link("fslogix"),
             onclick: () => box.close(),
           },
           "Check FSLogix",

@@ -265,7 +265,7 @@ export async function render(ctx) {
         h(
           "p",
           { class: "quiet" },
-          "The app reads names and sizes only. It never opens, changes or deletes a profile. Age alone is no reason to delete one.",
+          "This page reads names and sizes only. To empty caches or move old profiles away, use the Clean up page. Age alone is no reason to delete a profile.",
         ),
       ),
       h(

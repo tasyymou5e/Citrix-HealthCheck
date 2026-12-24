@@ -1,4 +1,4 @@
-"""Lists folders on Windows file shares. It never opens a file and never writes.
+"""Lists folders on Windows file shares. It never opens a file and never writes (`smb_clean` does).
 
 Only two requests are sent to a share: open a folder for listing, and list it. Names, sizes and times come from
 the folder listing itself. A folder that is a link (junction, symbolic link) is opened as the link, not followed.

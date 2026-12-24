@@ -173,6 +173,7 @@ CONFIG_CHECKS: dict[str, Callable[[str, Any], Any]] = {
     "cloud_connectors": _each(_host),
     "pvs_servers": _each(_host),
     "profile_shares": _each(_share),
+    "domain_controller": _optional_host,
     "monitor_url": _monitor_url,
     "cloud_customer_id": _word,
     "cloud_region": _choice("us", "eu", "ap-s", "jp"),
@@ -264,6 +265,9 @@ def fingerprint(site: Site) -> str:
 
     # Order matters only for the first controller: Monitor requests go there, and to the next when it is away.
     targets = {key: plain(site.get(key)) for key in TARGET_KEYS}
+    if not targets["domain_controller"]:
+        # It came later than the first saved accounts. Left out while empty, so they stay good.
+        del targets["domain_controller"]
     targets["first_controller"] = plain((site.get("controllers") or [""])[0])
     return _digest(["site", site.id, site.kind, targets])
 

@@ -408,7 +408,7 @@ function firstUse(ctx) {
       h(
         "p",
         null,
-        "Add a site to say which Citrix servers to read. The app only reads. It never changes a server, a profile or a setting.",
+        "Add a site to say which Citrix servers to read. Checks only read. Nothing is changed unless you confirm it on the Clean up page.",
       ),
       h(
         "p",

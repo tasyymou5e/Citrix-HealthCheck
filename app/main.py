@@ -24,10 +24,11 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app import audit, logs, sites
 from app import settings as app_settings
+from app.cleanup import Cleaner
 from app.db import Database, log_changes
 from app.logs import fault
 from app.models import SignInRefused
-from app.routes import core, profiles, reports, trends
+from app.routes import cleanup, core, profiles, reports, trends
 from app.routes import logs as log_routes
 from app.routes.deps import caller
 from app.runs import RunConflict, RunEngine
@@ -262,7 +263,7 @@ def create_app(
     for gone in (psycopg.OperationalError, psycopg.InterfaceError, PoolTimeout, PoolClosed):
         app.add_exception_handler(gone, _no_database)
     app.add_middleware(Guard)
-    for part in (core, profiles, trends, reports, log_routes):
+    for part in (core, profiles, cleanup, trends, reports, log_routes):
         app.include_router(part.router)
     app.add_api_route("/", _index, methods=["GET"], include_in_schema=False)
     app.mount("/static", StaticFiles(directory=WEB, check_dir=False))
@@ -315,12 +316,13 @@ def _open_parts(state: Any, given: Settings | None, start_scheduler: bool, conne
     state.vault = Vault(settings.vault_key)
     more = {"connect": connect} if connect else {}
     state.engine = RunEngine(state.db, settings, state.vault, **more)
-    state.scheduler = Scheduler(state.db, settings, state.vault, state.engine)
+    state.cleaner = Cleaner(state.db, state.vault, state.engine.sign_in)
+    state.scheduler = Scheduler(state.db, settings, state.vault, state.engine, state.cleaner.recover)
     with state.db.connection() as conn:
         log_changes(conn)  # before the next line, which it compares with
         audit.record(conn, "app.started", client="app", detail={"version": app_settings.VERSION})
         state.logs.configure(**app_settings.stored(conn)["logs"])
-    lost = state.engine.recover()
+    lost = state.engine.recover() + state.cleaner.recover(restart=True)
     logs.note(log, logging.INFO, "The app is ready", scheduler=start_scheduler, runs_cut_off=lost)
     if start_scheduler:
         state.scheduler.start()
@@ -329,7 +331,7 @@ def _open_parts(state: Any, given: Settings | None, start_scheduler: bool, conne
 def _close(app: FastAPI) -> None:
     state: Any = app.state
     try:
-        for part in ("scheduler", "engine", "db"):
+        for part in ("scheduler", "cleaner", "engine", "db"):
             if hasattr(state, part):
                 getattr(state, part).close()
         logs.note(log, logging.INFO, "The app stopped")

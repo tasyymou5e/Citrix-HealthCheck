@@ -218,7 +218,9 @@ function told(id, text) {
   else if (blockedUntil(text)) blocked(id, blockedUntil(text));
 }
 
-/** `said` is an error, the rows of a connection test, or {run, site_id} for a run that has started. */
+/**
+ * `said` is an error, the rows of a connection test, {run, site_id} for a run that has started, or
+ * {cleanup} for a clean-up, whose own page says how it ended. */
 export function answered(id, said) {
   if (!id || !said) return;
   if (said instanceof Error) {
@@ -232,6 +234,8 @@ export function answered(id, said) {
   } else if (said.run) {
     runs.set(said.run, id);
     watch(id, said);
+  } else if (said.cleanup) {
+    runs.set(said.cleanup, id);
   }
 }
 

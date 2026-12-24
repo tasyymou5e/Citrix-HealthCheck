@@ -1,4 +1,4 @@
-"""Runs a shipped read-only script on a Windows server over WinRM, as the entered account."""
+"""Runs a shipped script on a Windows server over WinRM, as the entered account."""
 
 from __future__ import annotations
 
@@ -8,6 +8,8 @@ import logging
 import re
 import socket
 import time
+from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +21,7 @@ from pypsrp.wsman import WSMan
 
 from app.connect.one_proof import guard
 from app.logs import timed
-from app.models import RemoteError, Site, WindowsCredential
+from app.models import Cancelled, RemoteError, Site, WindowsCredential
 
 log = logging.getLogger("citrix_health.winrm")
 SCRIPTS = Path(__file__).resolve().parent.parent / "remote"
@@ -49,6 +51,7 @@ class WinRm:
     def __init__(self, site: Site, credential: WindowsCredential) -> None:
         self._site = site
         self._credential = credential
+        self.check: Callable[[], None] = lambda: None  # raises when a running script must stop
 
     def _wsman(self, host: str) -> WSMan:
         https = self._site.get("winrm_transport") == "https"
@@ -113,9 +116,15 @@ class WinRm:
                     if time.monotonic() > deadline:
                         shell.stop()
                         raise RemoteError("timeout", f"No answer within {timeout} seconds")
+                    try:
+                        self.check()
+                    except Cancelled:
+                        with suppress(Exception):  # the person's wish counts, whatever the server says to it
+                            shell.stop()
+                        raise
                     shell.poll_invoke(timeout=5)
                 return _lines(shell)
-        except RemoteError:
+        except (Cancelled, RemoteError):
             raise
         except AuthenticationError as err:
             raise RemoteError("auth", "The server refused the user name or password") from err

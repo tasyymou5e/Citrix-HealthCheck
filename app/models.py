@@ -116,6 +116,7 @@ CONFIG_DEFAULTS: dict[str, Any] = {
     "cloud_connectors": [],  # T
     "pvs_servers": [],  # T
     "profile_shares": [],  # T [{"path": "\\\\srv\\share", "engine": "auto|FSLogix|CPM"}]
+    "domain_controller": "",  # T blank: profiles of people who left cannot be looked for
     "monitor_url": "",  # T Director OData address; blank: https then http on each controller in turn
     "cloud_customer_id": "",  # T
     "cloud_region": "us",  # T us | eu | ap-s | jp
@@ -141,6 +142,7 @@ TARGET_KEYS: tuple[str, ...] = (
     "cloud_connectors",
     "pvs_servers",
     "profile_shares",
+    "domain_controller",
     "monitor_url",
     "cloud_customer_id",
     "cloud_region",

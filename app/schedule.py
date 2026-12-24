@@ -112,8 +112,16 @@ class CollectionSink:
 
 
 class Scheduler:
-    def __init__(self, db: Database, settings_: Settings, vault: Vault, engine: RunEngine) -> None:
+    def __init__(
+        self,
+        db: Database,
+        settings_: Settings,
+        vault: Vault,
+        engine: RunEngine,
+        recover: Callable[[], Any] | None = None,
+    ) -> None:
         self._db = db
+        self._recover = recover  # of the clean-ups
         self._settings = settings_
         self._vault = vault
         self._engine = engine
@@ -152,6 +160,11 @@ class Scheduler:
     def tick(self, now: datetime) -> None:
         """One pass. Starts whatever is due; each piece of work runs in its own thread."""
         self._engine.recover()
+        if self._recover:
+            try:
+                self._recover()
+            except Exception as err:  # noqa: BLE001 - the next pass tries again
+                log.error("Cut-off clean-ups could not be put right: %s", fault(err))
         due = self._maintained != now.date() or self._unmarked == now.date()
         if due and (self._maintain_next is None or now >= self._maintain_next):
             self._maintain_next = now + MAINTAIN_AGAIN

@@ -1,8 +1,11 @@
+from contextlib import nullcontext
+
 import pytest
 
 from app import judge
+from app.connect import winrm
 from app.connect.winrm import WinRm, _sign_in_fault, valid_host
-from app.models import RemoteError, Secret, Site, WindowsCredential
+from app.models import Cancelled, RemoteError, Secret, Site, WindowsCredential
 
 
 def test_secret_never_shows():
@@ -65,3 +68,33 @@ def test_map_returns_errors_beside_their_item(fake_context):
 
     got = dict(ctx.map(read, [1, 2, 3]))
     assert got[1] == 10 and got[3] == 30 and isinstance(got[2], RemoteError)
+
+
+def test_a_running_script_stops_when_the_job_is_cancelled(monkeypatch):
+    stopped = []
+
+    class Shell:
+        state = winrm.PSInvocationState.RUNNING
+
+        def __init__(self, pool): ...
+        def add_script(self, text):
+            return self
+
+        def add_parameter(self, name, value): ...
+        def begin_invoke(self): ...
+        def poll_invoke(self, timeout): ...
+        def stop(self):
+            stopped.append(True)
+            raise OSError("gone")
+
+    def cancelled():
+        raise Cancelled
+
+    monkeypatch.setattr(winrm, "PowerShell", Shell)
+    monkeypatch.setattr(winrm, "RunspacePool", lambda wsman: nullcontext())
+    ps = WinRm(Site(1, "x", "onprem", {}, {}), WindowsCredential("a", Secret("b")))
+    monkeypatch.setattr(ps, "_wsman", lambda host: nullcontext())
+    ps.check = cancelled
+    with pytest.raises(Cancelled):
+        ps.run("srv1", "common")
+    assert stopped == [True]

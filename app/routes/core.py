@@ -272,10 +272,18 @@ def change_site(site_id: int, body: SiteIn, who: CallerDep, database: DbDep) -> 
 
 @router.delete("/api/sites/{site_id}", status_code=204)
 def delete_site(site_id: int, request: Request, who: CallerDep, database: DbDep) -> None:
-    if _engine(request).busy(site_id):
-        raise RunConflict("This site has a run. Wait for it to finish or cancel it, then delete the site.")
     with database.connection() as conn:
         site = sites.load(conn, site_id)
+        # A clean-up holds this row while it starts, so it either shows as busy here or finds the site gone.
+        conn.execute("SELECT 1 FROM sites WHERE id = %s FOR UPDATE", (site_id,))
+        if _engine(request).busy(site_id):
+            raise RunConflict(
+                "This site has a run. Wait for it to finish or cancel it, then delete the site."
+            )
+        if request.app.state.cleaner.busy(site_id):
+            raise RunConflict(
+                "This site has a clean-up at work. Wait for it to finish or cancel it, then delete the site."
+            )
         conn.execute("DELETE FROM sites WHERE id = %s", (site_id,))
         _audit(conn, who, "site.deleted", {"name": site.name, "kind": site.kind}, site_id)
 

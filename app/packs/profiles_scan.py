@@ -26,6 +26,7 @@ SYSTEM_FOLDERS = {
     ".snapshot",
     "~snapshot",
     "lost+found",
+    "_archived-profiles",  # where the clean-up puts profiles of people who left
 }
 
 LINKED = "This folder is a link and was not followed. If it holds profile folders, enter it as its own profile share"

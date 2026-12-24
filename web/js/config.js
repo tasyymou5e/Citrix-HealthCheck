@@ -33,7 +33,12 @@ export const SETTINGS = {
   profile_shares: {
     type: "shares",
     label: "Profile shares",
-    help: "Folders that hold user profiles. They are only read. “Work it out” looks at each folder, as one share can hold both kinds.",
+    help: "Folders that hold user profiles. “Work it out” looks at each folder, as one share can hold both kinds.",
+  },
+  domain_controller: {
+    type: "text",
+    label: "Domain controller",
+    help: "One that holds the global catalog. Only needed on the Clean up page, to find profiles of people who left. Leave empty otherwise.",
   },
   monitor_url: {
     type: "text",
@@ -148,7 +153,7 @@ export const LAYOUT = {
       [
         "User profiles",
         "File shares to look at",
-        ["profile_shares", "known_domains"],
+        ["profile_shares", "known_domains", "domain_controller"],
       ],
       [
         "Speed and network tests",
@@ -194,7 +199,7 @@ export const LAYOUT = {
       [
         "User profiles",
         "File shares to look at",
-        ["profile_shares", "known_domains"],
+        ["profile_shares", "known_domains", "domain_controller"],
       ],
       [
         "Speed and network tests",

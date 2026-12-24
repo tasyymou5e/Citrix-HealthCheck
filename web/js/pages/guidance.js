@@ -425,7 +425,7 @@ function migration() {
     sub(
       "Before you start: which product is in use?",
       p(
-        "One share can hold profiles of both kinds, and one host can run both. On a host, run this. It only reads.",
+        "One share can hold profiles of both kinds, and one host can run both. On a host, run this. Checks only read. Only the Clean up page can change something, after you confirm it.",
       ),
       copyable("Which profile product runs here (PowerShell)", ENGINE),
       list(
@@ -518,7 +518,7 @@ function migration() {
 function access() {
   return [
     p(
-      "The app runs in Docker on one computer and reads your servers from there. It only reads.",
+      "The app runs in Docker on one computer and reads your servers from there. Checks only read. Only the Clean up page can change something, after you confirm it.",
     ),
     list(
       [

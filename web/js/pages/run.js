@@ -121,7 +121,7 @@ async function choose(ctx) {
       h(
         "p",
         { class: "quiet" },
-        "The app only reads. It tries the account on one server first, and stops at once if it is refused.",
+        "A check only reads. It tries the account on one server first, and stops at once if it is refused.",
       ),
       who.node,
     );

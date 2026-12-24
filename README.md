@@ -1,6 +1,6 @@
 # Citrix HealthCheck
 
-A small web app that checks a Citrix site, on your own servers or in Citrix Cloud, and keeps the results so you can see trends over time. It runs in Docker on your computer. It only reads from your servers and never changes them.
+A small web app that checks a Citrix site, on your own servers or in Citrix Cloud, and keeps the results so you can see trends over time. It runs in Docker on your computer. Its checks only read from your servers. One page, **Clean up**, can change something: it empties caches, archives or deletes profiles of people who left, and shrinks FSLogix containers, and only after a preview that you confirm.
 
 It covers Delivery Controllers, StoreFront, licensing, machines, stuck sessions, Citrix Provisioning, user profiles (FSLogix and Citrix), network, logons and session hosts. The [check list](docs/check-list.md) names every check.
 

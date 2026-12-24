@@ -1,4 +1,4 @@
-# Sent ahead of every script. Windows PowerShell 5.1. Read-only: nothing here may change a server.
+# Sent ahead of every script. Windows PowerShell 5.1. Read-only: no script may change a server, except clean_containers.ps1.
 # $P holds the parameters. Every script writes JSON lines with Out-Row and nothing else.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'

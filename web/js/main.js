@@ -28,6 +28,7 @@ const PAGES = [
   ["results", "Results"],
   ["trends", "Trends"],
   ["profiles", "Profiles"],
+  ["cleanup", "Clean up"],
   ["schedules", "Schedules"],
   ["audit", "Audit trail"],
   ["logs", "Logs"],

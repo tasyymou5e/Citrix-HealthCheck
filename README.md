@@ -1,4 +1,4 @@
-# Citrix health
+# Citrix HealthCheck
 
 A small web app that checks a Citrix site, on your own servers or in Citrix Cloud, and keeps the results so you can see trends over time. It runs in Docker on your computer. It only reads from your servers and never changes them.
 
@@ -8,10 +8,10 @@ It covers Delivery Controllers, StoreFront, licensing, machines, stuck sessions,
 
 You need Docker: Docker Desktop on Windows or Mac, or Docker Engine 28 or newer with Compose 2.20 or newer on Linux. Older engines can let other computers on the same network reach the page. [Git](https://git-scm.com/downloads) is optional. The first start needs about 2 GB of disk space and takes a few minutes.
 
-1. Download the app. With Git, use the address of this repository:
+1. Download the app. With Git:
 
    ```shell
-   git clone <address of this repository> citrix-health
+   git clone https://github.com/tasyymou5e/Citrix-HealthCheck.git citrix-health
    ```
 
    ```shell

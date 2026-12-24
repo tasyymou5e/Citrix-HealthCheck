@@ -1,0 +1,136 @@
+# Citrix health: docker compose up -d, then open http://127.0.0.1:8090
+name: citrix-health
+
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME}-app
+  build:
+    context: .
+    target: runtime
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  # Creates the passwords and keys at first start and keeps them after that.
+  init:
+    <<: *app
+    command: [python, tools/init.py]
+    user: "0:0"
+    network_mode: none
+    cap_add: [CHOWN, DAC_OVERRIDE]
+    volumes:
+      - owner-secret:/secrets/owner
+      - app-secret:/secrets/app
+      - app-keys:/secrets/keys
+      - anchors:/data/anchors
+      - reports:/data/reports
+      - logs:/data/logs
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    scale: ${LOCAL_DATABASE:-1}
+    depends_on:
+      init: { condition: service_completed_successfully }
+    environment:
+      POSTGRES_USER: citrix_health_owner
+      POSTGRES_DB: citrix_health
+      POSTGRES_PASSWORD_FILE: /secrets/owner/owner_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    volumes:
+      - db-data:/var/lib/postgresql
+      - owner-secret:/secrets/owner:ro
+    networks: [data]
+    read_only: true
+    tmpfs: [/tmp, /run/postgresql]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    shm_size: 256m
+    stop_grace_period: 60s
+    healthcheck:
+      # Over TCP, so the temporary server of the first start does not count.
+      test:
+        [
+          CMD,
+          pg_isready,
+          -h,
+          127.0.0.1,
+          -U,
+          citrix_health_owner,
+          -d,
+          citrix_health,
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: *logging
+
+  # Applies database changes as the owner, then stops. Only this service and db see the owner password.
+  migrate:
+    <<: *app
+    command: [python, -m, app.db]
+    depends_on: &needs-database
+      init: { condition: service_completed_successfully }
+      db: { condition: service_healthy, required: false }
+    environment: &database
+      DATABASE_URL: ${DATABASE_URL:-}
+    volumes:
+      - owner-secret:/secrets/owner:ro
+      - app-secret:/secrets/app:ro
+      - ${CA_DIR:-certs}:/certs:ro
+    networks: [data, outside]
+    tmpfs: [/tmp]
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    init: true
+    depends_on:
+      <<: *needs-database
+      migrate: { condition: service_completed_successfully }
+    environment:
+      <<: *database
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+    ports:
+      - "127.0.0.1:${APP_PORT:-8090}:8080"
+    dns: ${APP_DNS:-}
+    volumes:
+      - app-secret:/secrets/app:ro
+      - app-keys:/secrets/keys:ro
+      - anchors:/data/anchors
+      - reports:/data/reports
+      - logs:/data/logs
+      - ${CA_DIR:-certs}:/certs:ro
+    networks: [data, outside]
+    tmpfs: ["/tmp:size=512m"]
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as r; r.urlopen("http://127.0.0.1:8080/healthz", timeout=4)
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+
+networks:
+  data:
+    internal: true
+  outside:
+
+volumes:
+  db-data:
+  owner-secret:
+  app-secret:
+  app-keys:
+  anchors:
+  reports:
+  logs:
+  certs:

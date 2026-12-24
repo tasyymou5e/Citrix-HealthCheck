@@ -1,0 +1,2 @@
+# Linux line endings everywhere: the files run inside Linux containers.
+* text=auto eol=lf

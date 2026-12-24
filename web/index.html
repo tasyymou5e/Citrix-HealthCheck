@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Citrix health</title>
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+    <link rel="stylesheet" href="/static/css/parts.css" />
+    <link rel="stylesheet" href="/static/css/charts.css" />
+    <script type="module" src="/static/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" id="skip">Skip to the page</a>
+    <header class="sign" id="sign">
+      <div class="sign-head">
+        <a class="sign-name" href="#/overview">Citrix health</a>
+        <button
+          class="sign-toggle"
+          type="button"
+          id="menu"
+          aria-expanded="false"
+          aria-controls="sign-body"
+        >
+          Menu
+        </button>
+      </div>
+      <div class="sign-body" id="sign-body">
+        <nav aria-label="Pages"><ul id="nav" class="sign-nav"></ul></nav>
+        <div class="sign-foot" id="sign-foot"></div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <noscript
+        ><p class="notice notice-error">
+          This page needs JavaScript. Turn it on for this address, then reload.
+        </p></noscript
+      >
+      <div id="page"></div>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

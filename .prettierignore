@@ -1,0 +1,7 @@
+docs/
+workflows/
+web/vendor/
+Citrix.Healthcheck/
+*_guide.md
+*_guides.md
+package-lock.json

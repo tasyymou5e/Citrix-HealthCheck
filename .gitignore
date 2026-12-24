@@ -1,0 +1,16 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Settings, certificates and backups of this computer. A backup holds keys.
+.env
+.env.*
+!.env.example
+certs/
+backup/
+*.pem
+*.key
+*.pfx
+*.tgz
+*.zip

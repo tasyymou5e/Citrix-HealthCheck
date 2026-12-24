@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "BLE"]
+ignore = ["E501", "S101"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

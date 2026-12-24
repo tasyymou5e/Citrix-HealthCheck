@@ -1,0 +1,14 @@
+.git
+docs
+workflows
+node_modules
+Citrix.Healthcheck
+*.zip
+*.md
+.env
+**/__pycache__
+.pytest_cache
+.ruff_cache
+backup
+certs
+*.tgz

@@ -1,0 +1,417 @@
+/* Colours, type and the frame of the page. Hatching always means "not known", everywhere in the app. */
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#eff3f3, #101618);
+  --surface: light-dark(#ffffff, #182022);
+  --raised: light-dark(#f7f9f9, #1f292c);
+  --ink: light-dark(#17272c, #e6eeef);
+  --ink-2: light-dark(#4a5c62, #a3b4b8);
+  --rule: light-dark(#d5dddf, #2f3c40);
+  --control: light-dark(#74868c, #74868c);
+  --link: light-dark(#0b5c6b, #6fc7d6);
+  --on-link: light-dark(#ffffff, #06262c);
+  --link-tint: light-dark(#dcecef, #14353c);
+  --sign: light-dark(#0d4753, #0c323a);
+  --sign-2: light-dark(#bcd6da, #a9c5ca);
+  --sign-rule: light-dark(#2c6470, #21505a);
+  --bad: light-dark(#a81f24, #ff9a96);
+  --bad-mark: light-dark(#c62a2f, #f0686a);
+  --bad-tint: light-dark(#fdeeee, #3a1c1e);
+  --warn-mark: light-dark(#a86400, #f0ac1c);
+  --warn-tint: light-dark(#fdf3df, #362a11);
+  --good-mark: light-dark(#0a7d1d, #35bd4d);
+  --good-tint: light-dark(#e6f4e8, #14301a);
+  --info-mark: light-dark(#1f6fc9, #6caef3);
+  --info-tint: light-dark(#e7f0fa, #15293f);
+  --hatch: light-dark(#c3ced1, #3f5055);
+  --hatching: repeating-linear-gradient(
+    135deg,
+    var(--hatch) 0 1.5px,
+    transparent 1.5px 6px
+  );
+  --cut: light-dark(#ffffff, #101618);
+  --sans:
+    "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+    "Helvetica Neue", sans-serif;
+  --signage:
+    Bahnschrift, "DIN Alternate", "DIN 2014", "Segoe UI Variable Display",
+    "Segoe UI", system-ui, sans-serif;
+  --step: 0.25rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  background: var(--page);
+  color: var(--ink);
+  font: 0.9375rem/1.5 var(--sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--signage);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 1.875rem;
+}
+
+h2 {
+  font-size: 1.3125rem;
+}
+
+h3 {
+  font-size: 1.0625rem;
+}
+
+p,
+ul,
+ol,
+dl {
+  margin: 0;
+}
+
+p {
+  max-width: 74ch;
+  overflow-wrap: break-word;
+}
+
+ul,
+ol {
+  padding-left: 1.25rem;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+pre {
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-size: 0.875em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+h1:focus,
+main:focus {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+.skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: var(--link);
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* The page list, set like a hospital direction sign. */
+
+.sign {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--sign);
+  color: #fff;
+  font-family: var(--signage);
+}
+
+.sign :focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+
+.sign-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sign-name {
+  padding: 1.25rem 1rem 1rem 1.25rem;
+  color: #fff;
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sign-toggle {
+  display: none;
+  margin-right: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  background: none;
+  border: 1px solid var(--sign-2);
+  border-radius: 4px;
+  color: #fff;
+}
+
+.sign-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sign-nav {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--sign-rule);
+}
+
+.sign-nav a {
+  display: block;
+  padding: 0.5625rem 1.25rem;
+  border-bottom: 1px solid var(--sign-rule);
+  color: #fff;
+  font-size: 1.0625rem;
+  text-decoration: none;
+}
+
+.sign-nav a:hover {
+  background: var(--sign-rule);
+}
+
+.sign-nav a[aria-current] {
+  background: var(--surface);
+  color: var(--link);
+  font-weight: 600;
+}
+
+.sign-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.25rem;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+}
+
+.sign-label {
+  display: block;
+  color: var(--sign-2);
+}
+
+.sign-button,
+.sign-foot select {
+  width: 100%;
+  margin-top: 0.125rem;
+  padding: 0.3125rem 0.5rem;
+  background: var(--sign);
+  border: 1px solid var(--sign-2);
+  border-radius: 4px;
+  color: #fff;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.sign-button > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-button > .sign-note {
+  white-space: normal;
+}
+
+/* Frame */
+
+main {
+  min-width: 0;
+  padding: 1.5rem clamp(1rem, 2.5vw, 2.25rem) 4rem;
+}
+
+.page {
+  max-width: 82rem;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.page-body,
+.stack-l {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+.stack-m {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.stack-s {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 30;
+  max-width: calc(100vw - 2rem);
+  padding: 0.625rem 1.125rem;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--page);
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+
+.toast.is-on {
+  visibility: visible;
+}
+
+@media (max-width: 60rem) {
+  body {
+    display: block;
+  }
+
+  .sign {
+    position: static;
+    height: auto;
+  }
+
+  .sign-name {
+    padding: 0.75rem 1rem;
+    font-size: 1.1875rem;
+  }
+
+  .sign-toggle {
+    display: block;
+  }
+
+  .sign-body {
+    display: none;
+  }
+
+  .sign.is-open .sign-body {
+    display: block;
+  }
+
+  .sign-foot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  main {
+    padding-top: 1.125rem;
+  }
+
+  h1 {
+    font-size: 1.5625rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: background-color 0.12s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .sign,
+  .page-tools,
+  .toast {
+    display: none;
+  }
+
+  body {
+    display: block;
+  }
+}

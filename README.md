@@ -167,3 +167,7 @@ docker build -t citrix-health-test .
 ```
 
 `sh tools/test-all.sh` (on Windows from Git Bash) runs all tests in Docker, in one to two minutes. `npm ci`, then `npm run format:check`, checks the formatting. The design is in [docs/design.md](docs/design.md).
+
+## Licence
+
+[MIT](LICENSE)
